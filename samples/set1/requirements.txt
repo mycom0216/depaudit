@@ -1,0 +1,5 @@
+# 정상에 가까운 세트
+flask==3.0.2
+requests==2.31.0
+sqlalchemy==2.0.25
+gunicorn==21.2.0

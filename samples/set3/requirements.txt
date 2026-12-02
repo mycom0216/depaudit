@@ -1,0 +1,11 @@
+# 문제가 많은 세트 (가상 패키지 포함)
+django>=4.0
+numpy
+pandas==2.*
+Pillow~=10.0
+requests==2.31.0
+Requests==2.28.0
+mylib @ https://example.invalid/mylib-1.0.tar.gz
+git+https://example.invalid/team/tool.git#egg=teamtool
+pytest==8.0.0
+copyleft-lib==1.0.0

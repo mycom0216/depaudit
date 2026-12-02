@@ -1,0 +1,23 @@
+{
+  "allowed": ["MIT", "BSD-3-Clause", "Apache-2.0"],
+  "denied": ["AGPL-3.0", "SSPL-1.0"],
+  "licenses": {
+    "flask": "BSD-3-Clause",
+    "requests": "Apache-2.0",
+    "sqlalchemy": "MIT",
+    "gunicorn": "MIT",
+    "pytest": "MIT",
+    "black": "MIT",
+    "django": "BSD-3-Clause",
+    "numpy": "BSD-3-Clause",
+    "pandas": "BSD-3-Clause",
+    "pillow": "HPND",
+    "copyleft-lib": "AGPL-3.0",
+    "express": "MIT",
+    "lodash": "MIT",
+    "react": "MIT",
+    "axios": "MIT",
+    "jest": "MIT",
+    "eslint": "MIT"
+  }
+}

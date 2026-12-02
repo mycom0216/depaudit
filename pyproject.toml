@@ -1,0 +1,12 @@
+[project]
+name = "depaudit"
+version = "0.1.0"
+description = "DepAudit - 의존성 파일 오프라인 점검기 (네트워크 호출 없음)"
+requires-python = ">=3.10"
+dependencies = []
+
+[project.scripts]
+depaudit = "depaudit.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
