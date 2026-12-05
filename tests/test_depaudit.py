@@ -41,6 +41,7 @@ def counts(findings):
     return c
 
 
+# 서로 다른 두 생태계의 입력을 공통 모델로 변환하고 파일/행 단서를 보존하는지 점검한다.
 class TestParser(unittest.TestCase):
     def test_pip_basic_and_normalization(self):
         d = parse_requirements("Flask_SQLAlchemy==3.0\n# c\n\nrequests>=2 # x\n")
@@ -93,6 +94,7 @@ class TestParser(unittest.TestCase):
             parse_file(str(S / "nope.txt"))
 
 
+# 파서와 분리한 모델로 규칙의 심각도 및 중복 제거를 점검한다.
 class TestRules(unittest.TestCase):
     def pip(self, text, path="requirements.txt", policy=None):
         return check(parse_requirements(text, path), policy)
@@ -182,6 +184,7 @@ class TestSamples(unittest.TestCase):
         self.assertIn("copyleft-lib", [x.name for x in rules_of(f, "DA006") if x.severity == "HIGH"])
 
 
+# CLI 소비자가 사용하는 종료 코드(정상, 정책 위반, 입력 오류)와 리포트 계약을 확인한다.
 class TestCli(unittest.TestCase):
     def test_exit_0_without_fail_on(self):
         self.assertEqual(run_cli("check", *SET3)[0], 0)
@@ -220,6 +223,7 @@ class TestCli(unittest.TestCase):
         self.assertIn("| HIGH | DA006 | copyleft-lib |", out)
 
 
+# 네트워크가 차단된 조건에서도 입력 파일만으로 판단할 수 있어야 한다.
 class TestOffline(unittest.TestCase):
     """NFR-01: 네트워크 호출 없음."""
 

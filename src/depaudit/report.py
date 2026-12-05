@@ -6,6 +6,7 @@ from dataclasses import asdict
 from .rules import SEVERITIES, Finding
 
 
+# 발견이 없는 등급에도 0을 채워 JSON 소비자와 Markdown 표가 같은 요약 구조를 사용한다.
 def summarize(findings: list[Finding]) -> dict:
     c = Counter(f.severity for f in findings)
     return {s: c.get(s, 0) for s in reversed(SEVERITIES)}
@@ -29,6 +30,7 @@ def to_markdown(findings: list[Finding], files: list[str], dep_count: int) -> st
         return "\n".join(lines) + "\n"
     lines += ["| 심각도 | 규칙 | 패키지 | 위치 | 설명 |", "|---|---|---|---|---|"]
     for f in findings:
+        # npm에 줄 정보가 없는 경우 파일만 표시하고, 설명 속 파이프는 표의 셀 구분자로 오해되지 않도록 이스케이프한다.
         loc = f"{f.file}:{f.line}" if f.line else f.file
         msg = f.message.replace("|", "\\|")
         lines.append(f"| {f.severity} | {f.rule} | {f.name} | {loc} | {msg} |")

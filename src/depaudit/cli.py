@@ -21,6 +21,7 @@ def main(argv: list[str] | None = None) -> int:
     args = p.parse_args(argv)
 
     try:
+        # 모든 입력을 같은 의존성 모델로 모은 뒤 정책 파일은 요청된 경우에만 읽는다.
         deps = [d for f in args.files for d in parse_file(f)]
         policy = None
         if args.policy:
@@ -33,6 +34,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f"오류: {e}", file=sys.stderr)
         return 2
 
+    # 판정과 출력 형식을 분리한다. 발견 내용은 먼저 출력하고 종료 코드는 CI 등 호출자의 판정에 쓴다.
     findings = check(deps, policy)
     render = to_json if args.format == "json" else to_markdown
     print(render(findings, args.files, len(deps)), end="")

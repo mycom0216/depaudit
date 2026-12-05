@@ -35,6 +35,7 @@ class Policy:
     licenses: dict = field(default_factory=dict)
 
     @classmethod
+    # 정책 쪽 이름과 라이선스 목록을 소문자로 맞춰 문자열 대소문자가 판단을 바꾸지 않게 한다.
     def from_json(cls, text: str) -> "Policy":
         data = json.loads(text)
         if not isinstance(data, dict):
@@ -47,6 +48,7 @@ class Policy:
                    {k.lower(): str(v) for k, v in lic.items()})
 
 
+# 정확히 고정된 버전, 범위와 하한만 있는 버전을 서로 다른 재현성 위험으로 본다.
 def _pip_pin_level(spec: str) -> tuple[str, str] | None:
     s = spec.strip()
     if not s:
@@ -62,6 +64,7 @@ def _pip_pin_level(spec: str) -> tuple[str, str] | None:
     return "MEDIUM", f"고정되지 않은 버전 지정({s})"
 
 
+# npm 버전 문법은 pip와 다르므로 별도 분기한다. 와일드카드는 별도 규칙에 맡겨 같은 내용을 두 번 쓰지 않는다.
 def _npm_pin_level(spec: str) -> tuple[str, str] | None:
     s = spec.strip().lower()
     if s in ("", "*", "latest", "x", "next"):
@@ -86,11 +89,13 @@ def _is_wildcard(dep: Dep) -> bool:
 
 def check(deps: list[Dep], policy: Policy | None = None) -> list[Finding]:
     out: list[Finding] = []
+    # 같은 파일 내 중복과 운영/개발 구분 충돌은 서로 다른 질문이므로 기록을 별도로 유지한다.
     seen: dict[tuple, Dep] = {}
     by_file_name: dict[tuple, set] = defaultdict(set)
     for d in deps:
         key = (d.file, d.name)
         by_file_name[key].add(d.kind)
+        # 직접 참조를 버전 식에 대입하면 중복·오탐이 생긴다. 전용 결과만 추가하고 다음 선언으로 넘어간다.
         if d.vcs_or_url:
             out.append(Finding("DA004", "HIGH", d.raw_name, d.file, d.line,
                                "git/URL/로컬 경로 의존성: 버전 추적과 무결성 검증이 불가능합니다", d.spec))
@@ -116,6 +121,7 @@ def check(deps: list[Dep], policy: Policy | None = None) -> list[Finding]:
                                "운영과 개발 의존성에 동시에 선언되어 있습니다", ""))
     if policy is not None:
         out.extend(_license_findings(deps, policy))
+    # 가장 심각한 항목을 먼저 보이게 하고 동률 기준을 고정해 실행마다 비교할 수 있게 한다.
     return sorted(out, key=lambda f: (-RANK[f.severity], f.file, f.line, f.rule, f.name))
 
 
@@ -125,6 +131,7 @@ def _license_findings(deps: list[Dep], policy: Policy) -> list[Finding]:
         if (d.file, d.name) in done:
             continue
         done.add((d.file, d.name))
+        # 오프라인 도구이므로 누락은 안전 판정이 아니라 정책 자료가 없다는 별도 결과다.
         lic = policy.licenses.get(d.name)
         if lic is None:
             out.append(Finding("DA006", "LOW", d.raw_name, d.file, d.line,

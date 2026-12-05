@@ -25,10 +25,12 @@ class Dep:
 _REQ = re.compile(r"^\s*([A-Za-z0-9][A-Za-z0-9._-]*)\s*(\[[^\]]*\])?\s*(.*)$")
 
 
+# pip에서 점·밑줄·하이픈 표기가 달라져도 같은 패키지로 비교한다. 원문 이름은 신고 위치를 읽기 쉽도록 따로 보존한다.
 def normalize_pip(name: str) -> str:
     return re.sub(r"[-_.]+", "-", name).lower()
 
 
+# 파일 내용에 개발/운영 메타데이터가 없으므로 이름에 근거한 휴리스틱이다.
 def _is_dev_file(path: str) -> bool:
     stem = PurePath(path).stem.lower()
     return any(t in stem for t in ("dev", "test", "lint", "ci"))
@@ -41,6 +43,7 @@ def parse_requirements(text: str, path: str = "requirements.txt") -> list[Dep]:
         line = raw.split(" #", 1)[0].strip()
         if not line or line.startswith("#") or line.startswith("-r") or line.startswith("--"):
             continue
+        # 직접 참조는 버전 식의 문법으로 해석하지 않고 출처 종류를 별도 플래그로 넘긴다.
         if line.startswith(("git+", "http://", "https://", "svn+", "hg+")) or " @ " in line:
             m = re.search(r"#egg=([A-Za-z0-9._-]+)", line)
             name = m.group(1) if m else (line.split(" @ ")[0].strip() if " @ " in line else line)
@@ -49,6 +52,7 @@ def parse_requirements(text: str, path: str = "requirements.txt") -> list[Dep]:
         m = _REQ.match(line)
         if not m:
             raise ParseError(f"{path}:{n}: 해석할 수 없는 줄: {line!r}")
+        # extras와 환경 마커는 설치 조건이지만 버전 고정 판정에는 사용하지 않는다.
         name, _, spec = m.group(1), m.group(2), m.group(3).split(";", 1)[0].strip()
         deps.append(Dep(normalize_pip(name), name, spec, kind, "pip", path, n))
     return deps
@@ -67,6 +71,7 @@ def parse_package_json(text: str, path: str = "package.json") -> list[Dep]:
     if not isinstance(data, dict):
         raise ParseError(f"{path}: 최상위가 객체가 아닙니다")
     deps: list[Dep] = []
+    # npm 매니페스트에 선언된 직접 의존성만 정규화한다. lock 파일이나 전이 의존성은 읽지 않는다.
     for section, kind in _NPM_SECTIONS:
         block = data.get(section) or {}
         if not isinstance(block, dict):
