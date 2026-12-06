@@ -83,6 +83,8 @@ def parse_package_json(text: str, path: str = "package.json") -> list[Dep]:
     return deps
 
 
+# 파일 형식을 판별해 파서에 넘기는 단계입니다. 지원하지 않는 형식과 지원하지만 비어 있는 목록은 다른 결과가 될 수 있습니다.
+# 파서를 추가하면 형식 선택과 선언 위치가 함께 추적되는지 확인하세요.
 def parse_file(path: str) -> list[Dep]:
     try:
         with open(path, encoding="utf-8") as f:
